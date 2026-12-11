@@ -156,7 +156,34 @@ class PlayList {
     }
 
     void cariLagu() {
+        if (Objects.isNull(this.lagu[0])) {
+            System.out.println("Tidak ada lagu!\n\n");
+            return;
+        }
 
+        System.out.print("Masukkan Judul: ");
+
+        String title = SafeInput.call(this.scanner, () -> {
+            return this.scanner.nextLine().strip();
+        });
+
+        for(int i = 0; i < this.lagu.length; i++) {
+            if(Objects.isNull(this.lagu[i])) {
+                break;
+            }
+
+
+            if (this.lagu[i].getJudul().equals(title)) {
+                System.out.println("Lagu ditemukan \n");
+
+                this.lagu[i].tampilkanInfo();
+                System.out.println("|-----------------------> \n");
+
+                return ;
+            }
+        }
+
+        System.out.println("Lagu tidak ditemukan! \n");
     }
 
     void urutkanLaguBerdasarkanDurasi() {
@@ -227,6 +254,9 @@ public class PlaylistArray {
                 break;
             case 3:
                 playlist.hapusLagu();
+                break;
+            case 4:
+                playlist.cariLagu();
                 break;
         	default:
         	    shouldExit = true;
