@@ -62,7 +62,7 @@ class PlayList {
     }
 
     void tampilkanSemuaLagu() {
-        if (Arrays.stream(this.lagu).allMatch(Objects::isNull)) {
+        if (Objects.isNull(this.lagu[0])) {
             System.out.println("Tidak ada lagu!\n\n");
             return;
         }
@@ -87,12 +87,12 @@ class PlayList {
             if(Objects.isNull(this.lagu[i])) {
                 System.out.print("Masukkan Judul: ");
                 String title = SafeInput.call(this.scanner, () -> {
-                    return this.scanner.nextLine();
+                    return this.scanner.nextLine().strip();
                 });
 
                 System.out.print("Masukkan Artis  : ");
                 String artist = SafeInput.call(this.scanner, () -> {
-                    return this.scanner.nextLine();
+                    return this.scanner.nextLine().strip();
                 });
 
                 System.out.print("Masukkan Durasi dalam menit  : ");
@@ -109,6 +109,49 @@ class PlayList {
     }
 
     void hapusLagu() {
+        if (Objects.isNull(this.lagu[0])) {
+            System.out.println("Tidak ada lagu!\n\n");
+            return;
+        }
+
+        System.out.print("Masukkan Judul: ");
+
+        String title = SafeInput.call(this.scanner, () -> {
+            return this.scanner.nextLine().strip();
+        });
+
+        int deletedIdx = -1;
+
+        for(int i = 0; i < this.lagu.length; i++) {
+            if(Objects.isNull(this.lagu[i])) {
+                break;
+            }
+
+
+            if (this.lagu[i].getJudul().equals(title)) {
+                deletedIdx = i;
+                break;
+            }
+        }
+
+        if (deletedIdx == -1) {
+            System.out.println("Lagu tidak ditemukan! \n");
+            return;
+        }
+
+        Lagu[] replacements = new Lagu[10];
+
+        for (int i = 0; i < deletedIdx; i++) {
+            replacements[i] = this.lagu[i];
+        }
+
+        for (int i = deletedIdx; i < this.lagu.length - 1; i++) {
+            replacements[i] = this.lagu[i + 1];
+        }
+
+        this.lagu = replacements;
+
+        System.out.println("Lagu berhasil dihapus!\n");
 
     }
 
@@ -178,11 +221,12 @@ public class PlaylistArray {
             switch (option) {
         	case 1:
                 playlist.tampilkanSemuaLagu();
-
         		break;
             case 2:
                 playlist.tambahLagu();
-
+                break;
+            case 3:
+                playlist.hapusLagu();
                 break;
         	default:
         	    shouldExit = true;
