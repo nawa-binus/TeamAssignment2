@@ -1,4 +1,8 @@
+
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Scanner;
+import java.util.function.Supplier;
 
 class Lagu {
     private String judul;
@@ -58,11 +62,50 @@ class PlayList {
     }
 
     void tampilkanSemuaLagu() {
+        if (Arrays.stream(this.lagu).allMatch(Objects::isNull)) {
+            System.out.println("Tidak ada lagu!\n\n");
+            return;
+        }
 
+        for (Lagu lagu: this.lagu) {
+            if (Objects.isNull(lagu)) {
+                return;
+            }
+
+            lagu.tampilkanInfo();
+            System.out.println("|-----------------------> \n");
+        }
     }
 
     void tambahLagu() {
+        if (Arrays.stream(this.lagu).allMatch(Objects::nonNull)) {
+            System.out.println("Penyimpanan tidak cukup!\n\n");
+            return;
+        }
 
+        for (int i = 0; i < this.lagu.length; i++) {
+            if(Objects.isNull(this.lagu[i])) {
+                System.out.print("Masukkan Judul: ");
+                String title = SafeInput.call(this.scanner, () -> {
+                    return this.scanner.nextLine();
+                });
+
+                System.out.print("Masukkan Artis  : ");
+                String artist = SafeInput.call(this.scanner, () -> {
+                    return this.scanner.nextLine();
+                });
+
+                System.out.print("Masukkan Durasi dalam menit  : ");
+                Double duration = SafeInput.call(this.scanner, () -> {
+                    return this.scanner.nextDouble();
+                });
+
+                Lagu l = new Lagu(title, artist, duration);
+
+                this.lagu[i] = l;
+                break;
+            }
+        }
     }
 
     void hapusLagu() {
@@ -74,6 +117,34 @@ class PlayList {
     }
 
     void urutkanLaguBerdasarkanDurasi() {
+
+    }
+}
+
+final class SafeInput {
+    final public static <T> T call(Scanner sc, Supplier<T> fn) {
+        long waitTime = 1000;
+        while (true) {
+            try {
+                T result = fn.get();
+                if (!(result instanceof String)) {
+                    // Need to clean the stream if the data is not a string
+                    sc.nextLine();
+                }
+
+                return result;
+            } catch (java.util.InputMismatchException e) {
+                sc.nextLine();
+
+                System.out.println("Input tidak valid!\n\n");
+                System.out.print("Coba input lagi: ");
+                try {
+                    Thread.sleep(waitTime);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt(); // Restore interrupted status
+                }
+            }
+        }
 
     }
 }
@@ -94,15 +165,25 @@ public class PlaylistArray {
             4. Cari lagu berdasarkan judul
             5. Keluar""";
 
+
+
         while (!shouldExit) {
             System.out.println(menu);
-            int option = scanner.nextInt();
+            System.out.print("Masukkan pilihan: ");
 
-            scanner.nextLine();// clear the remaining text
+            int option = SafeInput.call(scanner, () -> {
+                return scanner.nextInt();
+            });
 
             switch (option) {
         	case 1:
+                playlist.tampilkanSemuaLagu();
+
         		break;
+            case 2:
+                playlist.tambahLagu();
+
+                break;
         	default:
         	    shouldExit = true;
         		break;
