@@ -29,3 +29,35 @@ Keterangan: `n` adalah jumlah lagu di playlist. Array `lagu` berukuran tetap 10,
 ### Catatan
 
 Kapasitas array dibatasi 10, jadi dalam praktik semua operasi berjalan sangat cepat. Analisis Big O tetap ditulis dalam `n` karena yang dilihat adalah bagaimana waktu eksekusi bertambah seiring bertambahnya data, dan hasilnya tetap berlaku kalau kapasitas array diperbesar.
+
+## Fitur Tambahan: Sorting Berdasarkan Durasi (Soal 3)
+
+Menu nomor 5 (`urutkanLaguBerdasarkanDurasi`) mengurutkan lagu dari durasi terpendek ke terpanjang (ascending) menggunakan **Bubble Sort**, lalu menampilkan daftar lagu sebelum dan sesudah diurutkan.
+
+### Cara kerja
+
+Bubble Sort membandingkan dua lagu yang bersebelahan. Kalau durasi lagu di kiri lebih panjang dari lagu di kanan, posisinya ditukar. Setiap satu putaran penuh, lagu terpanjang yang belum urut akan "naik" ke posisi paling belakang, seperti gelembung. Proses ini diulang sampai semua lagu urut.
+
+### Mengapa Bubble Sort termasuk O(n²)
+
+Bubble Sort memakai **dua perulangan bersarang**:
+
+- Perulangan luar berjalan paling banyak `n - 1` putaran.
+- Pada putaran ke-`i`, perulangan dalam membandingkan pasangan lagu bersebelahan sebanyak `n - 1 - i` kali, karena `i` lagu di bagian belakang sudah urut.
+
+Pada kasus terburuk (lagu tersusun dari durasi terpanjang ke terpendek), total perbandingannya adalah:
+
+```
+(n-1) + (n-2) + ... + 2 + 1 = n(n-1)/2 = (n² - n)/2
+```
+
+Dalam notasi Big O, konstanta (`1/2`) dan suku yang lebih kecil (`n`) diabaikan, sehingga yang tersisa adalah suku dominan `n²`. Artinya, jika jumlah lagu menjadi 2 kali lipat, jumlah perbandingan kira-kira menjadi 4 kali lipat. Karena itu Bubble Sort termasuk kategori **O(n²)**.
+
+| Kasus | Kompleksitas | Penjelasan |
+|---|---|---|
+| Worst case | O(n²) | Data terurut terbalik, setiap perbandingan menghasilkan pertukaran. |
+| Average case | O(n²) | Data acak, rata-rata tetap membutuhkan dua perulangan bersarang. |
+| Best case | O(n) | Data sudah urut. Putaran pertama tidak menukar apa pun, sehingga flag `adaPertukaran` menghentikan perulangan lebih awal. |
+| Space | O(1) | Pengurutan dilakukan langsung di array `lagu` (in-place), hanya memakai satu variabel sementara untuk menukar elemen. |
+
+Contoh dengan kapasitas penuh 10 lagu yang terurut terbalik: Bubble Sort melakukan 9 + 8 + ... + 1 = 45 perbandingan, sesuai rumus 10 × 9 / 2 = 45.
