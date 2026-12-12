@@ -186,8 +186,67 @@ class PlayList {
         System.out.println("Lagu tidak ditemukan! \n");
     }
 
-    void urutkanLaguBerdasarkanDurasi() {
+    // Menampilkan daftar lagu satu baris per lagu, contoh:
+    // 1. Perfect - Ed Sheeran (4.23 menit)
+    // Kompleksitas: O(n)
+    private void tampilkanDaftarRingkas(int n) {
+        for (int i = 0; i < n; i++) {
+            System.out.printf("%d. %s - %s (%.2f menit)%n",
+                    i + 1, this.lagu[i].getJudul(), this.lagu[i].getArtis(), this.lagu[i].getDurasi());
+        }
+    }
 
+    // Mengurutkan lagu berdasarkan durasi secara ascending (terpendek dulu)
+    // menggunakan Bubble Sort, lalu menampilkan daftar sebelum dan sesudah diurutkan.
+    //
+    // Kompleksitas:
+    // - Worst/average case O(n^2): ada dua perulangan bersarang. Total perbandingan
+    //   pada kasus terburuk adalah (n-1) + (n-2) + ... + 1 = n(n-1)/2, sebanding dengan n^2.
+    // - Best case O(n): jika data sudah urut, putaran pertama tidak menukar apa pun
+    //   dan flag adaPertukaran menghentikan perulangan lebih awal.
+    // - Space O(1): pengurutan dilakukan langsung di array (in-place).
+    void urutkanLaguBerdasarkanDurasi() {
+        // Hitung jumlah lagu. Slot null selalu di belakang karena hapusLagu()
+        // menggeser elemen agar tetap rapat.
+        int n = 0;
+        while (n < this.lagu.length && Objects.nonNull(this.lagu[n])) {
+            n++;
+        }
+
+        if (n == 0) {
+            System.out.println("Tidak ada lagu!\n\n");
+            return;
+        }
+
+        System.out.println("Sebelum diurutkan:");
+        tampilkanDaftarRingkas(n);
+
+        // Perulangan luar: setiap putaran membawa lagu terpanjang yang belum
+        // urut ke posisi paling belakang.
+        for (int i = 0; i < n - 1; i++) {
+            boolean adaPertukaran = false;
+
+            // Perulangan dalam: bandingkan pasangan lagu bersebelahan. Bagian
+            // belakang sebanyak i elemen sudah urut, jadi tidak perlu dicek lagi.
+            for (int j = 0; j < n - 1 - i; j++) {
+                if (this.lagu[j].getDurasi() > this.lagu[j + 1].getDurasi()) {
+                    // Tukar posisi jika lagu kiri lebih panjang dari lagu kanan
+                    Lagu sementara = this.lagu[j];
+                    this.lagu[j] = this.lagu[j + 1];
+                    this.lagu[j + 1] = sementara;
+                    adaPertukaran = true;
+                }
+            }
+
+            // Tidak ada pertukaran dalam satu putaran berarti array sudah urut
+            if (!adaPertukaran) {
+                break;
+            }
+        }
+
+        System.out.println("\nSesudah diurutkan berdasarkan durasi (ascending):");
+        tampilkanDaftarRingkas(n);
+        System.out.println();
     }
 }
 
@@ -221,7 +280,7 @@ final class SafeInput {
 
 
 public class PlaylistArray {
-    public void main(String[] args) {
+    public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
         PlayList playlist = new PlayList(scanner);
@@ -233,7 +292,8 @@ public class PlaylistArray {
             2. Tambah lagu baru
             3. Hapus lagu berdasarkan judul
             4. Cari lagu berdasarkan judul
-            5. Keluar""";
+            5. Urutkan berdasarkan durasi
+            6. Keluar""";
 
 
 
@@ -257,6 +317,9 @@ public class PlaylistArray {
                 break;
             case 4:
                 playlist.cariLagu();
+                break;
+            case 5:
+                playlist.urutkanLaguBerdasarkanDurasi();
                 break;
         	default:
         	    shouldExit = true;
